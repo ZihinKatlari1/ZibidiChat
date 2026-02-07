@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZibidiGram | Güvenli Giriş</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+        .pin-input {
+            width: 48px;
+            height: 58px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            color: #1e293b;
+            transition: all 0.2s;
+        }
+        .pin-input:focus {
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+        .step-hidden { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .action-button {
+            background: #4f46e5;
+            color: white;
+            font-weight: 700;
+            padding: 16px;
+            border-radius: 20px;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+            cursor: pointer;
+        }
+        .action-button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        .action-button:hover:not(:disabled) {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card relative z-10 mx-4">
+        
+        <!-- Üst Başlık -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-indigo-600 rounded-[22px] flex items-center justify-center text-white text-2xl mx-auto mb-6 shadow-lg rotate-3">
+                <i class="fa-solid fa-comment-dots"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Özgür Sohbet</h1>
+            <p class="text-slate-500 text-sm mt-2">Dünyaya bağlanmanın en özgür yolu.</p>
+        </div>
+
+        <!-- ADIM 1: KULLANICI ADI -->
+        <div id="step-1" class="fade-in">
+            <div class="mb-8 text-center">
+                <div class="relative inline-block">
+                    <img id="avatar-preview" src="https://api.dicebear.com/7.x/avataaars/svg?seed=welcome" class="w-24 h-24 mx-auto rounded-[32px] bg-slate-100 p-2 border-4 border-white shadow-sm transition-all">
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="Kullanıcı adınız..." 
+                    class="w-full px-6 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-slate-900 outline-none focus:border-indigo-500 transition-all text-center font-bold text-lg">
+                
+                <button onclick="checkUser()" id="btn-check" class="action-button flex items-center justify-center space-x-2">
+                    <span>Devam Et</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ADIM 2: 6 HANELİ PIN -->
+        <div id="step-2" class="step-hidden fade-in text-center">
+            <p id="pin-desc" class="text-slate-500 text-sm mb-8">Erişim için 6 haneli kodunuzu girin.</p>
+            
+            <div class="flex justify-between gap-2 mb-8" id="pin-container">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 0)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 1)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 2)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 3)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 4)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                <input type="text" inputmode="numeric" maxlength="1" class="pin-input" onkeyup="moveFocus(this, 5)" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+
+            <button onclick="verifyAuth()" id="btn-verify" class="action-button">
+                Kodu Doğrula
+            </button>
+            <button onclick="location.reload()" class="mt-6 text-slate-400 text-xs font-semibold hover:text-indigo-600 transition-all uppercase tracking-widest">Geri Dön</button>
+        </div>
+
+        <!-- ADIM 3: SİSTEM ŞİFRESİ -->
+        <div id="step-3" class="step-hidden fade-in text-center">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-6">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2 class="text-slate-900 text-xl font-bold mb-2">Güvenlik Anahtarınız</h2>
+            <p class="text-slate-500 text-sm mb-6">Bu 10 harfli kodu asla kaybetmeyin:</p>
+            
+            <div class="bg-indigo-50 p-6 rounded-[24px] border-2 border-dashed border-indigo-200 mb-8">
+                <span id="system-key" class="text-2xl font-mono font-bold text-indigo-600 tracking-widest"></span>
+            </div>
+
+            <button onclick="window.location.replace('/')" class="action-button">
+                Sisteme Giriş Yap
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUsername = "";
+        const inputs = document.querySelectorAll('.pin-input');
+
+        document.getElementById('username').addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if(val.length >= 3) {
+                document.getElementById('avatar-preview').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${val}`;
+            }
+        });
+
+        async function checkUser() {
+            const usernameInput = document.getElementById('username');
+            const username = usernameInput.value.trim();
+            if(username.length < 3) return;
+
+            const btn = document.getElementById('btn-check');
+            btn.disabled = true;
+            btn.innerText = "Kontrol ediliyor...";
+
+            currentUsername = username;
+            try {
+                const res = await fetch('/auth_step_1', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: username})
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    document.getElementById('step-1').classList.add('step-hidden');
+                    document.getElementById('step-2').classList.remove('step-hidden');
+                    document.getElementById('pin-desc').innerText = data.message;
+                    inputs[0].focus();
+                } else {
+                    alert(data.message);
+                }
+            } catch (e) {
+                alert("Bağlantı hatası!");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Devam Et";
+            }
+        }
+
+        function moveFocus(el, index) {
+            if (el.value.length === 1 && index < 5) inputs[index + 1].focus();
+            if (el.value.length === 0 && index > 0) inputs[index - 1].focus();
+            
+            // Enter tuşuna basıldığında doğrula
+            if (event.key === "Enter") verifyAuth();
+        }
+
+        async function verifyAuth() {
+            let pin = "";
+            inputs.forEach(input => pin += input.value);
+            if(pin.length !== 6) return;
+
+            const btn = document.getElementById('btn-verify');
+            btn.disabled = true;
+            btn.innerText = "Doğrulanıyor...";
+
+            try {
+                const res = await fetch('/auth_step_2', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: currentUsername, pin: pin})
+                });
+                const data = await res.json();
+
+                if(data.success) {
+                    if(data.action === "register") {
+                        document.getElementById('step-2').classList.add('step-hidden');
+                        document.getElementById('step-3').classList.remove('step-hidden');
+                        document.getElementById('system-key').innerText = data.system_password;
+                    } else {
+                        // window.location.href yerine replace kullanarak geçmişi temizliyoruz
+                        window.location.replace('/');
+                    }
+                } else {
+                    alert(data.message);
+                    inputs.forEach(input => input.value = "");
+                    inputs[0].focus();
+                }
+            } catch (e) {
+                alert("Sunucu hatası!");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Kodu Doğrula";
+            }
+        }
+    </script>
+</body>
+</html>

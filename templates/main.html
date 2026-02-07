@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZibidiGram | Yayındayız!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --border-color: #f1f5f9;
+            --accent: #6366f1;
+        }
+
+        .dark-mode {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --border-color: #334155;
+            --accent: #818cf8;
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-main); 
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .bg-card { background-color: var(--bg-card); }
+        .border-base { border-color: var(--border-color); }
+
+        /* Splash Screen */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background: #6366f1;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .sidebar-link { cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar-link.active { background-color: var(--accent); color: white !important; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4); }
+        
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .note-bubble {
+            position: relative;
+            background: white;
+            border-radius: 18px;
+            padding: 6px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            font-size: 11px;
+            font-weight: 700;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+            z-index: 10;
+        }
+        .note-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 20px;
+            border-width: 6px 6px 0;
+            border-style: solid;
+            border-color: white transparent transparent;
+        }
+
+        .dark-mode .note-bubble { background: #334155; color: white; border-color: #475569; }
+        .dark-mode .note-bubble::after { border-color: #334155 transparent transparent; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .dark-mode .glass-nav {
+            background: rgba(30, 41, 59, 0.8);
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen">
+        <div class="bg-white p-6 rounded-[2.5rem] shadow-2xl mb-4 animate-bounce">
+            <i class="fa-solid fa-bolt text-5xl text-indigo-600"></i>
+        </div>
+        <h1 class="text-white text-3xl font-black tracking-tighter">ZibidiGram</h1>
+        <p class="text-indigo-200 mt-2 font-bold animate-pulse">Hazırlanıyor...</p>
+    </div>
+
+    <!-- SIDEBAR (DESKTOP) -->
+    <aside class="hidden lg:flex w-80 bg-card border-r border-base flex-col p-8">
+        <div class="flex items-center gap-4 mb-12 px-2">
+            <div class="p-3 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-bolt text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-black tracking-tighter">ZibidiGram</h1>
+        </div>
+
+        <nav class="flex-1 space-y-3">
+            <div onclick="showPage('feed')" id="nav-feed" class="sidebar-link active flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50">
+                <i class="fa-solid fa-house"></i> Akış
+            </div>
+            <div onclick="showPage('search')" id="nav-search" class="sidebar-link flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50">
+                <i class="fa-solid fa-magnifying-glass"></i> Keşfet
+            </div>
+            <div onclick="showPage('messages')" id="nav-messages" class="sidebar-link flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50">
+                <i class="fa-solid fa-comments"></i> Sohbetler
+            </div>
+            <div onclick="showPage('profile')" id="nav-profile" class="sidebar-link flex items-center gap-4 px-5 py-4 rounded-2xl font-bold text-slate-500 hover:bg-slate-50">
+                <i class="fa-solid fa-circle-user"></i> Profil
+            </div>
+        </nav>
+
+        <div class="pt-8 border-t border-base">
+            <div class="bg-slate-50 dark:bg-slate-800 rounded-3xl p-4 flex items-center gap-3 mb-6">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" class="w-10 h-10 rounded-xl bg-white shadow-sm">
+                <div class="flex-1">
+                    <p class="text-xs font-black opacity-40">HOŞ GELDİN</p>
+                    <p class="text-sm font-bold truncate">Zibidi User</p>
+                </div>
+            </div>
+            <a href="#" class="flex items-center gap-4 px-5 py-3 rounded-2xl text-red-500 font-bold hover:bg-red-50 transition-colors">
+                <i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto pb-32 lg:pb-12">
+        <div class="max-w-2xl mx-auto pt-10 px-4">
+            
+            <!-- FEED PAGE -->
+            <div id="page-feed" class="page-content active">
+                <!-- NOTES SECTION -->
+                <div class="flex gap-6 overflow-x-auto pb-10 no-scrollbar">
+                    <div class="flex-shrink-0 flex flex-col items-center gap-3">
+                        <div class="relative group cursor-pointer" onclick="openNoteModal()">
+                            <div class="note-bubble mb-3 hidden" id="user-current-note"></div>
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" class="w-20 h-20 rounded-[2rem] border-4 border-indigo-500 p-1 bg-card shadow-xl group-hover:scale-105 transition-transform">
+                            <div class="absolute -bottom-1 -right-1 bg-indigo-600 text-white w-7 h-7 rounded-full flex items-center justify-center border-4 border-white dark:border-slate-900">
+                                <i class="fa-solid fa-plus text-[12px]"></i>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-black opacity-40 tracking-wider">NOTUN</span>
+                    </div>
+
+                    <!-- Mock Notes -->
+                    <div class="flex-shrink-0 flex flex-col items-center gap-3 opacity-60">
+                        <div class="relative">
+                            <div class="note-bubble mb-3">Kahve zamanı ☕️</div>
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Melis" class="w-20 h-20 rounded-[2rem] border-4 border-slate-200 p-1 bg-card shadow-lg">
+                        </div>
+                        <span class="text-[11px] font-bold">melis_can</span>
+                    </div>
+                </div>
+
+                <!-- POST BOX -->
+                <div class="bg-card rounded-[3rem] p-8 shadow-sm border border-base mb-10 group focus-within:ring-4 focus-within:ring-indigo-50 transition-all">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" class="w-12 h-12 rounded-2xl bg-indigo-50">
+                        <h3 class="font-black text-lg">Ne düşünüyorsun?</h3>
+                    </div>
+                    <textarea id="main-post-input" placeholder="ZibidiGram'a bomba gibi bir mesaj bırak..." 
+                        class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-[2rem] p-6 text-sm focus:ring-0 outline-none h-32 resize-none transition-all"></textarea>
+                    
+                    <div class="flex items-center justify-between mt-6">
+                        <div class="flex gap-2">
+                            <button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-image"></i>
+                            </button>
+                            <button class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 transition">
+                                <i class="fa-solid fa-at"></i>
+                            </button>
+                        </div>
+                        <button onclick="addNewPost()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-10 py-4 rounded-2xl font-black text-sm shadow-xl shadow-indigo-100 transition-all active:scale-95">
+                            PAYLAŞ <i class="fa-solid fa-paper-plane ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FEED CONTAINER -->
+                <div class="space-y-8" id="post-list">
+                    <!-- Statik Post Örneği -->
+                    <div class="bg-card rounded-[3rem] overflow-hidden border border-base shadow-sm hover:shadow-md transition-shadow">
+                        <div class="p-6 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" class="w-12 h-12 rounded-2xl bg-indigo-100">
+                                <div>
+                                    <h4 class="font-black text-sm">Zibidi Admin <i class="fa-solid fa-circle-check text-indigo-500 ml-1"></i></h4>
+                                    <span class="text-[10px] font-bold opacity-30 uppercase tracking-widest">Az Önce</span>
+                                </div>
+                            </div>
+                            <button class="p-2 opacity-20 hover:opacity-100 transition"><i class="fa-solid fa-ellipsis"></i></button>
+                        </div>
+                        <div class="px-8 pb-4 text-[15px] leading-relaxed font-medium">
+                            ZibidiGram artık resmen yayında! 🎉 Gruplar oluşturabilir, notlar bırakabilir ve arkadaşlarınızla sınırsızca takılabilirsiniz. Hoş geldiniz!
+                        </div>
+                        <div class="px-8 pb-8 flex items-center gap-6">
+                            <button onclick="this.classList.toggle('text-red-500')" class="flex items-center gap-2 text-xs font-black opacity-40 hover:opacity-100 transition">
+                                <i class="fa-solid fa-heart text-lg"></i> 1.2k
+                            </button>
+                            <button class="flex items-center gap-2 text-xs font-black opacity-40 hover:opacity-100 transition">
+                                <i class="fa-solid fa-comment text-lg"></i> 42
+                            </button>
+                            <button class="flex items-center gap-2 text-xs font-black opacity-40 hover:opacity-100 transition ml-auto">
+                                <i class="fa-solid fa-share-nodes text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH PAGE -->
+            <div id="page-search" class="page-content">
+                <div class="bg-card rounded-[3rem] p-10 border border-base shadow-sm">
+                    <h2 class="text-3xl font-black mb-2">Keşfet</h2>
+                    <p class="text-sm opacity-40 mb-8 font-bold">Zibidi evreninde yeni birilerini bul.</p>
+                    
+                    <div class="relative mb-10 group">
+                        <i class="fa-solid fa-magnifying-glass absolute left-6 top-1/2 -translate-y-1/2 text-indigo-400 group-focus-within:text-indigo-600 transition-colors"></i>
+                        <input type="text" id="global-search" onkeyup="searchEngine()" placeholder="İsim veya kullanıcı adı..." 
+                            class="w-full bg-slate-100 dark:bg-slate-800 py-6 pl-16 pr-8 rounded-[2rem] border-none outline-none focus:ring-4 focus:ring-indigo-50 transition-all text-sm font-bold">
+                    </div>
+                    
+                    <div id="search-results-area" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Arama sonuçları buraya gelecek -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MESSAGES & GROUPS PAGE -->
+            <div id="page-messages" class="page-content">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-black">Sohbetler</h2>
+                    <button onclick="openModal('group-modal')" class="bg-indigo-600 text-white px-8 py-4 rounded-2xl font-black text-xs shadow-xl shadow-indigo-100 active:scale-95 transition-all">
+                        <i class="fa-solid fa-plus-circle mr-2"></i> YENİ GRUP
+                    </button>
+                </div>
+
+                <div class="bg-card rounded-[3rem] border border-base shadow-sm overflow-hidden min-h-[500px]">
+                    <div class="flex border-b border-base bg-slate-50/50 dark:bg-slate-800/50">
+                        <button onclick="switchChatTab('dm')" id="btn-tab-dm" class="flex-1 py-5 text-xs font-black border-b-4 border-indigo-600 text-indigo-600 transition-all">MESAJLAR</button>
+                        <button onclick="switchChatTab('gp')" id="btn-tab-gp" class="flex-1 py-5 text-xs font-black opacity-30 hover:opacity-100 transition-all border-b-4 border-transparent">GRUPLAR</button>
+                    </div>
+
+                    <div id="list-dm" class="divide-y divide-base animate-fade">
+                        <div class="p-20 text-center opacity-20">
+                            <i class="fa-solid fa-message text-6xl mb-6"></i>
+                            <p class="font-black">Henüz bir mesajlaşma yok.</p>
+                        </div>
+                    </div>
+
+                    <div id="list-gp" class="hidden divide-y divide-base animate-fade">
+                        <div class="p-6 flex items-center gap-5 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer group">
+                            <div class="w-16 h-16 bg-gradient-to-tr from-indigo-500 to-purple-500 text-white rounded-[1.5rem] flex items-center justify-center text-2xl font-black shadow-lg shadow-indigo-100 group-hover:rotate-6 transition-transform">
+                                Z
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex justify-between items-center mb-1">
+                                    <h4 class="font-black text-sm">ZibidiGram Kurucular</h4>
+                                    <span class="text-[10px] font-bold opacity-30">14:45</span>
+                                </div>
+                                <p class="text-xs font-medium opacity-50 truncate">Hoş geldiniz arkadaşlar!</p>
+                            </div>
+                        </div>
+                        <div id="user-added-groups"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE PAGE -->
+            <div id="page-profile" class="page-content">
+                <div class="bg-card rounded-[3.5rem] overflow-hidden border border-base shadow-sm mb-10">
+                    <div class="h-48 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 relative">
+                        <div class="absolute top-6 right-8">
+                             <button onclick="toggleDarkMode()" class="bg-white/20 backdrop-blur-md p-3 rounded-2xl text-white hover:bg-white/40 transition">
+                                <i class="fa-solid fa-moon"></i>
+                             </button>
+                        </div>
+                    </div>
+                    <div class="px-10 pb-16 text-center -mt-24">
+                        <div class="relative inline-block mb-8">
+                            <img id="main-pfp" src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" class="w-48 h-48 rounded-[3.5rem] border-[10px] border-white dark:border-slate-900 mx-auto shadow-2xl bg-card object-cover">
+                            <label class="absolute bottom-4 right-2 bg-indigo-600 p-4 rounded-2xl shadow-xl text-white cursor-pointer hover:scale-110 transition active:scale-95">
+                                <i class="fa-solid fa-camera"></i>
+                                <input type="file" class="hidden" onchange="updatePFP(this)">
+                            </label>
+                        </div>
+                        <h2 class="text-4xl font-black tracking-tighter">Zibidi User</h2>
+                        <p id="user-bio" class="text-sm font-bold opacity-50 mt-4 max-w-sm mx-auto leading-relaxed">ZibidiGram'ın en yeni üyesi. Hayatı bir macera gibi yaşıyor.</p>
+                        
+                        <div class="mt-10 flex flex-wrap justify-center gap-4">
+                            <button onclick="editProfile()" class="bg-slate-100 dark:bg-slate-800 px-10 py-4 rounded-2xl font-black text-xs hover:bg-indigo-50 transition-all border border-transparent">
+                                PROFİLİ DÜZENLE
+                            </button>
+                            <button class="bg-indigo-600 text-white px-10 py-4 rounded-2xl font-black text-xs shadow-lg shadow-indigo-100">
+                                ARKADAŞLARINI BUL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODALS -->
+    <!-- New Group Modal -->
+    <div id="group-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[999] p-6 backdrop-blur-xl">
+        <div class="bg-card w-full max-w-md rounded-[3rem] p-12 shadow-2xl scale-in-center">
+            <h3 class="font-black text-3xl mb-3">Grup Kur</h3>
+            <p class="text-sm font-bold opacity-40 mb-10">Topluluğunu oluşturmaya başla.</p>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="text-[11px] font-black opacity-30 ml-3 uppercase tracking-tighter">Grup İsmi</label>
+                    <input type="text" id="inp-group-name" placeholder="Örn: Tayfa Ekibi" 
+                        class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl p-5 mt-2 focus:ring-4 focus:ring-indigo-50 outline-none font-bold">
+                </div>
+                <div>
+                    <label class="text-[11px] font-black opacity-30 ml-3 uppercase tracking-tighter">Açıklama</label>
+                    <input type="text" id="inp-group-desc" placeholder="Bu grupta ne yapıyoruz?" 
+                        class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-2xl p-5 mt-2 focus:ring-4 focus:ring-indigo-50 outline-none font-bold">
+                </div>
+            </div>
+
+            <div class="flex gap-4 mt-12">
+                <button onclick="closeModal('group-modal')" class="flex-1 py-5 font-black opacity-40 hover:opacity-100">İPTAL</button>
+                <button onclick="finalizeGroup()" class="flex-1 bg-indigo-600 text-white py-5 rounded-2xl font-black shadow-xl shadow-indigo-100">OLUŞTUR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="note-modal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[999] p-6 backdrop-blur-xl">
+        <div class="bg-card w-full max-w-sm rounded-[3rem] p-12 shadow-2xl">
+            <h3 class="font-black text-2xl mb-8">Not Bırak ✨</h3>
+            <input type="text" id="inp-note" maxlength="40" placeholder="Aklından ne geçiyor?" 
+                class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-3xl p-6 mb-10 outline-none text-lg font-bold">
+            <div class="flex gap-4">
+                <button onclick="closeModal('note-modal')" class="flex-1 py-4 font-black opacity-40">VAZGEÇ</button>
+                <button onclick="finalizeNote()" class="flex-1 bg-indigo-600 text-white py-4 rounded-3xl font-black shadow-xl">YAYINLA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 glass-nav border-t border-base px-8 py-5 flex justify-around items-center z-50 rounded-t-[3rem] shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)]">
+        <div onclick="showPage('feed')" class="mob-btn p-3 text-indigo-600" data-target="feed"><i class="fa-solid fa-house text-2xl"></i></div>
+        <div onclick="showPage('search')" class="mob-btn p-3 text-slate-400" data-target="search"><i class="fa-solid fa-magnifying-glass text-2xl"></i></div>
+        <div onclick="showPage('messages')" class="mob-btn p-3 text-slate-400" data-target="messages"><i class="fa-solid fa-comments text-2xl"></i></div>
+        <div onclick="showPage('profile')" class="mob-btn" data-target="profile">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=User" class="w-10 h-10 rounded-2xl bg-slate-100 shadow-sm mini-pfp">
+        </div>
+    </nav>
+
+    <script>
+        // Splash Screen Control
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.style.display = 'none', 800);
+            }, 1500);
+        });
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            const sideNav = document.getElementById('nav-' + pageId);
+            if(sideNav) sideNav.classList.add('active');
+
+            document.querySelectorAll('.mob-btn').forEach(b => {
+                b.classList.remove('text-indigo-600');
+                b.classList.add('text-slate-400');
+                if(b.getAttribute('data-target') === pageId) b.classList.add('text-indigo-600');
+            });
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Dark Mode
+        function toggleDarkMode() { 
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('zibidi-theme', isDark ? 'dark' : 'light');
+        }
+
+        // Modal Controls
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Core Functions
+        function finalizeNote() {
+            const val = document.getElementById('inp-note').value.trim();
+            if(val) {
+                const bubble = document.getElementById('user-current-note');
+                bubble.innerText = val;
+                bubble.classList.remove('hidden');
+                closeModal('note-modal');
+            }
+        }
+
+        function finalizeGroup() {
+            const name = document.getElementById('inp-group-name').value.trim();
+            const desc = document.getElementById('inp-group-desc').value.trim();
+            if(name) {
+                const container = document.getElementById('user-added-groups');
+                const html = `
+                    <div class="p-6 flex items-center gap-5 hover:bg-slate-50 dark:hover:bg-slate-800 transition cursor-pointer group border-t border-base animate-slide-up">
+                        <div class="w-16 h-16 bg-slate-100 dark:bg-slate-700 text-indigo-600 rounded-[1.5rem] flex items-center justify-center text-2xl font-black group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                            ${name[0].toUpperCase()}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h4 class="font-black text-sm">${name}</h4>
+                                <span class="text-[10px] font-bold opacity-30">Az önce</span>
+                            </div>
+                            <p class="text-xs font-medium opacity-50 truncate">${desc || 'Henüz mesaj yok.'}</p>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('afterbegin', html);
+                closeModal('group-modal');
+                switchChatTab('gp');
+                document.getElementById('inp-group-name').value = '';
+                document.getElementById('inp-group-desc').value = '';
+            }
+        }
+
+        function switchChatTab(tab) {
+            const isDm = tab === 'dm';
+            document.getElementById('btn-tab-dm').classList.toggle('border-indigo-600', isDm);
+            document.getElementById('btn-tab-dm').classList.toggle('text-indigo-600', isDm);
+            document.getElementById('btn-tab-dm').classList.toggle('opacity-30', !isDm);
+            
+            document.getElementById('btn-tab-gp').classList.toggle('border-indigo-600', !isDm);
+            document.getElementById('btn-tab-gp').classList.toggle('text-indigo-600', !isDm);
+            document.getElementById('btn-tab-gp').classList.toggle('opacity-30', isDm);
+
+            document.getElementById('list-dm').classList.toggle('hidden', !isDm);
+            document.getElementById('list-gp').classList.toggle('hidden', isDm);
+        }
+
+        function addNewPost() {
+            const text = document.getElementById('main-post-input').value.trim();
+            if(text) {
+                const post = `
+                    <div class="bg-card rounded-[3rem] overflow-hidden border border-base shadow-sm animate-slide-up">
+                        <div class="p-6 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <img src="${document.getElementById('main-pfp').src}" class="w-12 h-12 rounded-2xl bg-indigo-50">
+                                <div>
+                                    <h4 class="font-black text-sm">Zibidi User</h4>
+                                    <span class="text-[10px] font-bold opacity-30 uppercase tracking-widest">Şimdi</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-8 pb-4 text-[15px] leading-relaxed font-medium">${text}</div>
+                        <div class="px-8 pb-8 flex items-center gap-6">
+                            <button onclick="this.classList.toggle('text-red-500')" class="flex items-center gap-2 text-xs font-black opacity-40 hover:opacity-100 transition">
+                                <i class="fa-solid fa-heart text-lg"></i> 0
+                            </button>
+                            <button class="flex items-center gap-2 text-xs font-black opacity-40 hover:opacity-100 transition">
+                                <i class="fa-solid fa-comment text-lg"></i> 0
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('post-list').insertAdjacentHTML('afterbegin', post);
+                document.getElementById('main-post-input').value = '';
+            }
+        }
+
+        function searchEngine() {
+            const q = document.getElementById('global-search').value.toLowerCase();
+            const res = document.getElementById('search-results-area');
+            if(q.length > 2) {
+                res.innerHTML = `
+                    <div class="p-6 bg-slate-50 dark:bg-slate-800 rounded-[2rem] flex items-center justify-between group hover:ring-2 hover:ring-indigo-200 transition-all">
+                        <div class="flex items-center gap-4">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${q}" class="w-14 h-14 rounded-2xl bg-white shadow-sm">
+                            <div>
+                                <h4 class="font-black text-sm">@${q}</h4>
+                                <p class="text-[10px] font-bold opacity-40 uppercase">Kullanıcı</p>
+                            </div>
+                        </div>
+                        <button class="bg-indigo-600 text-white px-5 py-3 rounded-xl font-black text-[10px] shadow-lg shadow-indigo-100">TAKİP ET</button>
+                    </div>
+                `;
+            } else {
+                res.innerHTML = '';
+            }
+        }
+
+        function updatePFP(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('main-pfp').src = e.target.result;
+                    document.querySelectorAll('.mini-pfp').forEach(img => img.src = e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function editProfile() {
+            const bio = prompt("Yeni biyografini yaz:");
+            if(bio !== null) document.getElementById('user-bio').innerText = bio || "ZibidiGram'ın en yeni üyesi.";
+        }
+    </script>
+</body>
+</html>
